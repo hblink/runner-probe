@@ -1,0 +1,28 @@
+name: runner specs
+on:
+  workflow_dispatch:
+jobs:
+  specs:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+          - runner: macos-latest
+          - runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Specs
+        shell: bash
+        run: |
+          echo "runner=${{ matrix.runner }}"
+          uname -sm || true
+          echo "--- cpu"
+          nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo "n/a"
+          echo "--- mem"
+          (free -m 2>/dev/null || (sysctl -n hw.memsize 2>/dev/null | awk '{printf "%.0f MB total\n", $1/1048576}')) | head -3
+          echo "--- disk root"
+          df -h / 2>/dev/null | tail -1
+          echo "--- disk temp"
+          df -h "${RUNNER_TEMP:-/tmp}" 2>/dev/null | tail -1
+          echo "--- os"
+          (cat /etc/os-release 2>/dev/null | grep -E '^PRETTY_NAME' ) || (sw_vers 2>/dev/null) || (cmd //c ver 2>/dev/null | head -2)
