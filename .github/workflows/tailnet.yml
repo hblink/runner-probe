@@ -1,0 +1,20 @@
+name: tailnet probe
+on:
+  workflow_dispatch:
+jobs:
+  tailnet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Join tailnet
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          ping: raspberrypi2,100.98.148.123
+      - name: Show tailnet state
+        run: |
+          tailscale status
+          tailscale ip -4
+      - name: Reach the Pi
+        run: |
+          curl -sS -o /dev/null -w "pi flow page: HTTP %{http_code}\n" http://100.98.148.123:8791/flow.html
+          curl -sS -o /dev/null -w "pi agent card: HTTP %{http_code}\n" http://100.98.148.123:9900/.well-known/agent-card.json
