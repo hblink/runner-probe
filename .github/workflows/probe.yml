@@ -3,17 +3,11 @@ on:
   workflow_dispatch:
 jobs:
   probe:
-    strategy:
-      matrix:
-        include:
-          - runner: ubuntu-latest
-          - runner: macos-latest
-          - runner: windows-latest
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     steps:
       - name: Report machine
         shell: bash
         run: |
-          echo "runner=${{ matrix.runner }}"
+          echo "runner=ubuntu-latest"
           uname -a || true
-          nproc || sysctl -n hw.ncpu || echo "n/a"
+          nproc || true
