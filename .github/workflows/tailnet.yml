@@ -4,8 +4,23 @@ on:
 jobs:
   tailnet:
     runs-on: ubuntu-latest
+    env:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
     steps:
-      - name: Join tailnet
+      # Two credential paths, picked by whichever secret exists:
+      #   TS_OAUTH_CLIENT_ID + TS_OAUTH_SECRET -> OAuth client (recommended)
+      #   TAILSCALE_AUTHKEY                  -> auth key (ephemeral, reusable, tagged)
+      - name: Join tailnet (OAuth client)
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' }}
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ env.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: raspberrypi2,100.98.148.123
+      - name: Join tailnet (auth key)
+        if: ${{ env.TS_OAUTH_CLIENT_ID == '' }}
         uses: tailscale/github-action@v4
         with:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
